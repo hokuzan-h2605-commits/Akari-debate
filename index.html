@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ディベート練習 — Impromptu Debate Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Newsreader:ital,opsz,wght@0,18..72,400;0,18..72,500;0,18..72,600;1,18..72,400&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#14212f; --chamber:#1f4a86; --chamber-2:#163a6b;
+    --parchment:#eaf0f7; --card:#fbfcfe; --card-2:#eef3fa;
+    --brass:#2b7fc4; --brass-2:#6aa6da;
+    --aff:#2f6fb0; --aff-soft:#e6eef8;
+    --neg:#b0453a; --neg-soft:#f3e3e0;
+    --line:#cfd9e6; --muted:#5c6675;
+    --shadow:0 1px 2px rgba(20,33,50,.06), 0 8px 24px rgba(20,33,50,.08);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--parchment);
+    color:var(--ink);
+    font-family:"Noto Sans JP",system-ui,sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    background-image:radial-gradient(circle at 50% -10%, #eef3fb 0%, var(--parchment) 60%);
+    min-height:100vh;
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:0 16px 64px;}
+
+  /* ---- chamber header ---- */
+  header.chamber{
+    background:linear-gradient(160deg,var(--chamber) 0%,var(--chamber-2) 100%);
+    color:#e9f0f8;
+    border-bottom:3px solid var(--brass);
+    padding:18px 16px 16px;
+  }
+  .chamber-inner{max-width:720px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px;}
+  .home-link{color:inherit;text-decoration:none;display:flex;align-items:center;gap:12px;border-radius:12px;padding:4px 6px;margin:-4px -6px;min-width:0;}
+  .home-link:hover{background:rgba(255,255,255,.08);}
+  .home-link:focus-visible{outline:2px solid var(--brass-2);outline-offset:3px;}
+  .mini-link{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;text-decoration:none;
+    color:#eef5fc;background:rgba(47,111,176,.20);border:1px solid var(--brass-2);
+    border-radius:999px;padding:8px 12px;font-family:"Archivo",sans-serif;font-size:.7rem;
+    font-weight:700;letter-spacing:.04em;white-space:nowrap;transition:.18s;
+  }
+  .mini-link:hover{background:var(--brass);color:#fff;}
+  .mini-link:focus-visible{outline:2px solid #fff;outline-offset:3px;}
+  .mini-link svg{width:16px;height:16px;flex:0 0 auto;}
+  .gavel{flex:0 0 auto;width:34px;height:34px;color:var(--brass-2);}
+  .title-block h1{
+    font-family:"Archivo",sans-serif;font-weight:700;
+    font-size:1.18rem;letter-spacing:.02em;margin:0;color:#f2f7fc;
+  }
+  .title-block .en{
+    font-family:"Archivo",sans-serif;font-weight:500;text-transform:uppercase;
+    letter-spacing:.22em;font-size:.62rem;color:var(--brass-2);margin-top:2px;
+  }
+
+  /* ---- stepper ---- */
+  .stepper{display:flex;gap:6px;margin:18px 0 22px;flex-wrap:wrap;}
+  .step{
+    flex:1 1 0;min-width:58px;text-align:center;
+    padding:7px 4px;border:1px solid var(--line);border-radius:9px;
+    background:var(--card);font-size:.66rem;color:var(--muted);
+    font-weight:500;position:relative;transition:.25s;
+  }
+  .step .no{
+    font-family:"Archivo",sans-serif;font-weight:700;font-size:.62rem;
+    display:block;color:var(--brass);letter-spacing:.05em;
+  }
+  .step.active{background:var(--chamber);color:#f2f7fc;border-color:var(--chamber);box-shadow:var(--shadow);}
+  .step.active .no{color:var(--brass-2);}
+  .step.done{background:var(--aff-soft);border-color:#cfe0f2;color:var(--aff);}
+  .step.done .no{color:var(--aff);}
+
+  /* ---- cards ---- */
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:20px 18px;box-shadow:var(--shadow);margin-bottom:16px;
+  }
+  .eyebrow{
+    font-family:"Archivo",sans-serif;text-transform:uppercase;letter-spacing:.18em;
+    font-size:.62rem;font-weight:600;color:var(--brass);margin:0 0 8px;
+  }
+  h2.section-h{font-family:"Archivo",sans-serif;font-weight:700;font-size:1.06rem;margin:0 0 4px;letter-spacing:.01em;}
+  .lead{color:var(--muted);font-size:.84rem;margin:0 0 16px;}
+
+  /* ---- motion picker ---- */
+  .motion{
+    display:block;width:100%;text-align:left;cursor:pointer;
+    background:var(--card-2);border:1.5px solid var(--line);border-radius:11px;
+    padding:13px 14px;margin-bottom:9px;transition:.18s;
+    font-family:"Newsreader",serif;font-size:1rem;color:var(--ink);
+  }
+  .motion:hover{border-color:var(--brass-2);background:#eef3fb;}
+  .motion.sel{border-color:var(--brass);background:#fff;box-shadow:inset 0 0 0 1px var(--brass);}
+  .motion .thw{font-family:"Archivo",sans-serif;font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;color:var(--brass);display:block;margin-bottom:2px;font-weight:600;}
+
+  /* ---- benches (side) ---- */
+  .benches{display:flex;gap:10px;margin:6px 0 4px;}
+  .bench{
+    flex:1;cursor:pointer;border-radius:11px;padding:13px 12px;text-align:center;
+    border:1.5px solid var(--line);background:var(--card-2);transition:.18s;
+  }
+  .bench .role{font-family:"Archivo",sans-serif;text-transform:uppercase;letter-spacing:.14em;font-size:.6rem;font-weight:600;}
+  .bench .ja{font-size:.82rem;color:var(--muted);margin-top:2px;}
+  .bench.aff.sel{border-color:var(--aff);background:var(--aff-soft);}
+  .bench.aff.sel .role{color:var(--aff);}
+  .bench.neg.sel{border-color:var(--neg);background:var(--neg-soft);}
+  .bench.neg.sel .role{color:var(--neg);}
+
+  /* ---- buttons ---- */
+  .btn{
+    font-family:"Archivo",sans-serif;font-weight:600;letter-spacing:.03em;
+    border:none;border-radius:10px;padding:13px 18px;font-size:.92rem;cursor:pointer;
+    background:var(--chamber);color:#f2f7fc;transition:.18s;width:100%;
+    box-shadow:var(--shadow);
+  }
+  .btn:hover{background:#2a5a9c;}
+  .btn:disabled{opacity:.5;cursor:not-allowed;}
+  .btn.brass{background:var(--brass);color:#fff;}
+  .btn.brass:hover{background:#2670b0;}
+  .btn.ghost{background:transparent;color:var(--chamber);border:1.5px solid var(--line);box-shadow:none;}
+  .btn.ghost:hover{border-color:var(--chamber);background:#e9f0f8;}
+  .btn-row{display:flex;gap:10px;margin-top:14px;}
+  .btn-row .btn{width:auto;flex:1;}
+
+  /* ---- transcript ---- */
+  .turn{margin-bottom:14px;border-radius:12px;overflow:hidden;border:1px solid var(--line);}
+  .turn-head{
+    display:flex;align-items:center;gap:8px;padding:8px 13px;
+    font-family:"Archivo",sans-serif;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;font-weight:600;
+  }
+  .turn.ai .turn-head{background:var(--chamber);color:#f2f7fc;}
+  .turn.you .turn-head{background:#e6edf6;color:var(--ink);}
+  .turn.ai.aff .turn-head{background:var(--aff);}
+  .turn.ai.neg .turn-head{background:var(--neg);}
+  .turn-head .tag{margin-left:auto;font-size:.58rem;letter-spacing:.1em;opacity:.85;}
+  .turn-body{background:var(--card);padding:14px 15px;font-family:"Newsreader",serif;font-size:1.04rem;line-height:1.62;}
+  .turn.you .turn-body{font-style:italic;color:#2b3a4c;}
+
+  /* annotated speech sections */
+  .sp-line{margin:0 0 10px;}
+  .sp-line:last-child{margin-bottom:0;}
+  .sp-label{
+    font-family:"Archivo",sans-serif;font-size:.55rem;letter-spacing:.16em;text-transform:uppercase;
+    font-weight:700;color:var(--brass);display:block;margin-bottom:1px;
+  }
+  .speak-btn{
+    margin-left:auto;background:none;border:1px solid rgba(255,255,255,.5);color:inherit;
+    border-radius:20px;font-size:.58rem;padding:3px 10px;cursor:pointer;font-family:"Archivo",sans-serif;
+    letter-spacing:.08em;display:inline-flex;align-items:center;gap:4px;
+  }
+  .speak-btn:hover{background:rgba(255,255,255,.15);}
+  .speak-btn:disabled{opacity:.65;cursor:wait;}
+  .listen-note{
+    font-family:"Noto Sans JP",system-ui,sans-serif;
+    font-size:.62rem;letter-spacing:0;text-transform:none;font-weight:500;
+    opacity:.82;white-space:nowrap;
+  }
+  .ai-voice-disclosure{
+    margin:10px 0 0;padding:8px 11px;border:1px solid var(--line);border-radius:10px;
+    background:#f4f7fb;color:var(--muted);font-size:.7rem;line-height:1.5;
+  }
+
+  /* ---- input ---- */
+  .btn-lang{font-family:'Archivo',sans-serif;font-size:.74rem;letter-spacing:.04em;padding:5px 12px;border-radius:999px;
+    border:1px solid rgba(23,63,95,.35);background:transparent;color:inherit;cursor:pointer}
+  .btn-lang.on{background:var(--chamber,#173F5F);color:#fff;border-color:transparent}
+  textarea, input[type="text"]{
+    width:100%;border:1.5px solid var(--line);border-radius:11px;padding:12px 13px;
+    font-family:"Newsreader",serif;font-size:1.02rem;line-height:1.55;background:#fff;color:var(--ink);
+    resize:vertical;min-height:84px;
+  }
+  input[type="text"]{min-height:0;font-family:"Newsreader",serif;}
+  textarea:focus, input[type="text"]:focus{outline:2px solid var(--brass-2);outline-offset:1px;border-color:var(--brass);}
+  .hint{font-size:.74rem;color:var(--muted);margin:7px 0 0;}
+  .ex{font-family:"Newsreader",serif;font-style:italic;color:var(--aff);}
+
+  /* ---- feedback ---- */
+  .fb-item{border-left:3px solid var(--line);padding:2px 0 2px 13px;margin-bottom:14px;}
+  .fb-item .h{font-family:"Archivo",sans-serif;font-size:.6rem;letter-spacing:.13em;text-transform:uppercase;font-weight:700;margin-bottom:3px;}
+  .fb-item.good{border-color:var(--aff);} .fb-item.good .h{color:var(--aff);}
+  .fb-item.next{border-color:var(--brass);} .fb-item.next .h{color:var(--brass);}
+  .fb-item.eng{border-color:#5c6b7a;} .fb-item.eng .h{color:#4f6070;}
+  .fb-item p{margin:0;font-size:.92rem;}
+  .model{background:var(--chamber);color:#e9f0f8;border-radius:11px;padding:14px 15px;margin-top:4px;}
+  .model .h{font-family:"Archivo",sans-serif;font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--brass-2);margin-bottom:6px;font-weight:600;}
+  .model p{margin:0;font-family:"Newsreader",serif;font-size:1.04rem;font-style:italic;}
+
+  /* ---- loading / error ---- */
+  .loading{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:.86rem;padding:8px 2px;}
+  .pod{width:22px;height:22px;color:var(--brass);animation:tap 1s ease-in-out infinite;flex:0 0 auto;}
+  @keyframes tap{0%,100%{transform:rotate(-12deg);}50%{transform:rotate(10deg);}}
+  .error{background:var(--neg-soft);border:1px solid #e6c3bc;color:var(--neg);border-radius:11px;padding:12px 14px;font-size:.85rem;margin-top:12px;white-space:pre-wrap;}
+
+  .meta-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+  .pill{font-family:"Archivo",sans-serif;font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;font-weight:600;padding:4px 10px;border-radius:20px;border:1px solid var(--line);color:var(--muted);}
+  .pill.motion-pill{font-family:"Newsreader",serif;font-style:italic;text-transform:none;letter-spacing:0;font-size:.82rem;color:var(--ink);background:var(--card-2);font-weight:400;}
+
+
+  /* ---- guest access ---- */
+  .account-bar{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:10px 12px;margin:16px 0 0;box-shadow:var(--shadow);
+  }
+  .account-name{font-size:.78rem;color:var(--muted);}
+  .account-name strong{color:var(--chamber);font-size:.86rem;}
+  .account-nav{display:flex;gap:6px;flex-wrap:wrap;}
+  .nav-btn{
+    border:1px solid var(--line);background:transparent;color:var(--chamber);border-radius:20px;
+    padding:6px 10px;font-family:"Noto Sans JP",sans-serif;font-size:.7rem;font-weight:700;cursor:pointer;
+  }
+  .nav-btn:hover,.nav-btn.active{background:var(--chamber);border-color:var(--chamber);color:#fff;}
+  .nav-btn.logout{color:var(--neg);}
+  .nav-btn.logout:hover{background:var(--neg);border-color:var(--neg);color:#fff;}
+  .guest-notice{background:#eef3fb;border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-size:.78rem;color:var(--muted);margin-bottom:14px;}
+  input[type="password"]{width:100%;border:1.5px solid var(--line);border-radius:11px;padding:11px 12px;background:#fff;color:var(--ink);font:inherit;}
+  input[type="password"]:focus{outline:2px solid var(--brass-2);outline-offset:1px;border-color:var(--brass);}
+  .completion-note{margin-top:12px;border-radius:10px;padding:9px 11px;font-size:.76rem;background:var(--card-2);color:var(--muted);border:1px solid var(--line);}
+  .grade-badge{display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:42px;border-radius:50%;background:var(--chamber);color:#fff;font-family:"Archivo",sans-serif;font-size:1.25rem;font-weight:700;border:3px solid var(--brass-2);box-shadow:var(--shadow);}
+  .grade-heading{display:flex;align-items:center;gap:12px;margin:8px 0 15px;}
+  .grade-heading .grade-text{font-size:.82rem;color:var(--muted);}
+  .rank-card{background:linear-gradient(135deg,#eef3fb,var(--aff-soft));border:1px solid #cfe0f2;border-radius:12px;padding:14px 15px;margin:12px 0;}
+  .rank-line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+  .rank-badge{display:inline-flex;align-items:center;border-radius:999px;padding:5px 11px;background:var(--chamber);color:#fff;font-family:"Archivo",sans-serif;font-size:.7rem;font-weight:700;letter-spacing:.05em;}
+  .rank-card p{margin:7px 0 0;font-size:.8rem;color:var(--muted);}
+  .hint-tools{border:1px solid var(--line);background:#eef3fb;border-radius:12px;padding:12px;margin:14px 0;}
+  .hint-tools-title{font-size:.8rem;font-weight:700;color:var(--chamber);margin-bottom:4px;}
+  .hint-tools-note{font-size:.72rem;color:var(--muted);margin:0 0 9px;}
+  .hint-toggle-row{display:flex;gap:8px;flex-wrap:wrap;}
+  .hint-toggle{flex:1;min-width:180px;border:1px solid var(--brass);background:#fff;color:var(--chamber);border-radius:9px;padding:9px 11px;font:700 .76rem "Noto Sans JP",sans-serif;cursor:pointer;}
+  .hint-toggle.open{background:#e6edf6;color:var(--chamber);}
+  .hint-panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin-top:9px;}
+  .hint-panel h3{font-size:.8rem;margin:0 0 6px;color:var(--chamber);}
+  .hint-panel ul{margin:0;padding-left:1.25rem;}
+  .hint-panel li{font-size:.8rem;margin:4px 0;}
+  @media (prefers-reduced-motion: reduce){ .pod{animation:none;} *{transition:none!important;} }
+  @media (max-width:560px){
+    .chamber-inner{align-items:stretch;flex-direction:column;gap:10px;}
+    .home-link{align-self:flex-start;}
+    .mini-link{align-self:stretch;justify-content:center;border-radius:10px;padding:9px 12px;}
+  }
+  @media (max-width:480px){
+    .step{font-size:.6rem;min-width:50px;padding:6px 2px;}
+    .benches{flex-direction:column;}
+    .title-block h1{font-size:1.05rem;}
+  }
+</style>
+</head>
+<body>
+<header class="chamber">
+  <div class="chamber-inner">
+    <a class="home-link" href="/" aria-label="アプリのトップ画面へ戻る">
+      <svg class="gavel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M14 13l-7.5 7.5a2.1 2.1 0 0 1-3-3L11 10"/><path d="M9 8l7 7"/><path d="M13 4l7 7"/><path d="M16.5 1.5l6 6"/><path d="M3 21h7"/>
+      </svg>
+      <div class="title-block">
+        <h1>ディベート練習（サンプル）</h1>
+        <div class="en">Debate Trainer Sample01 · Guest Mode</div>
+      </div>
+    </a>
+  </div>
+</header>
+
+<div class="wrap">
+  <div id="accountBar" class="account-bar" aria-live="polite"></div>
+  <div class="ai-voice-disclosure" role="note">
+    ▶ Listen の音声は、OpenAIの音声APIが生成したAI音声です。人間が録音した音声ではありません。
+  </div>
+  <nav class="stepper" id="stepper" aria-label="進行状況"></nav>
+  <main id="app"></main>
+</div>
+
+<script>
+/* ============ modes & data ============ */
+const MOTIONS = [
+  "This house would let students use smartphones freely at school.",
+  "This house believes that school uniforms should be abolished.",
+  "This house believes that homework does more harm than good.",
+  "This house would make club activities optional.",
+  "This house believes that students should choose their own seats in class.",
+  "This house would ban homework on weekends.",
+  "This house believes that schools should start later in the morning.",
+  "This house believes that students should be allowed to bring snacks to class.",
+  "This house would make school lunch free for everyone.",
+  "This house believes that tests should be replaced by projects.",
+  "This house believes that all students should learn to cook at school.",
+  "This house would make PE optional.",
+  "This house believes that schools should teach money management.",
+  "This house believes that students should do volunteer work to graduate.",
+  "This house would let students design their own timetable.",
+  "This house believes that schools should stop ranking students by test scores.",
+  "This house believes that students should be allowed to grade their teachers.",
+  "This house would abolish school entrance exams.",
+  "This house believes that social media does more harm than good for teenagers.",
+  "This house would ban children under 13 from using social media.",
+  "This house believes that video games are good for young people.",
+  "This house would allow students to use AI tools for homework.",
+  "This house believes that people rely too much on smartphones.",
+  "This house would set a time limit on screen time for teenagers.",
+  "This house believes that online lessons are better than classroom lessons.",
+  "This house believes that robots will make our lives better.",
+  "This house would ban advertisements aimed at children.",
+  "This house believes that living in the city is better than living in the countryside.",
+  "This house believes that keeping a pet makes people happier.",
+  "This house would make public transport free for students.",
+  "This house believes that zoos should be closed.",
+  "This house would ban single-use plastic bottles.",
+  "This house believes that people should eat less meat.",
+  "This house would make recycling required by law.",
+  "This house believes that money can buy happiness.",
+  "This house believes that it is better to be an only child.",
+  "This house believes that part-time jobs are good for high school students.",
+  "This house would lower the voting age to 16.",
+  "This house believes that reading books is better than watching videos.",
+  "This house believes that everyone should learn a musical instrument.",
+  "This house believes that fast food should carry a health warning.",
+  "This house believes that summer is better than winter.",
+  "This house believes that dogs are better pets than cats.",
+  "This house believes that it is better to be able to fly than to be invisible.",
+  "This house believes that breakfast is the most important meal of the day.",
+  "This house believes that watching sports is more fun than playing sports.",
+  "This house believes that traveling alone is better than traveling with friends.",
+  "This house believes that it is better to be famous than to be rich.",
+  "This house believes that homework should be done in the morning.",
+  "This house believes that every student should study abroad once."
+];
+const MODES = {
+  debate: { label:"対戦・反論", en:"Attack", tag:"攻める", needsSide:true,
+    desc:"AIの立論を聞いて、質問し、反論する。",
+    flow:["setup","d_speech","d_rebut","d_fb"], steps:["設定","立論・質問","応答・反論","講評"] },
+  defend: { label:"応答・質疑", en:"Defend", tag:"守る", needsSide:true,
+    desc:"自分の主張にAIが質問。答えて守り切る。",
+    flow:["setup","f_stance","f_qa","f_fb"], steps:["設定","あなたの主張","質疑応答","講評"] },
+  judge:  { label:"ジャッジ・判定", en:"Judge", tag:"裁く", needsSide:false,
+    desc:"両者の立論を聞いて、勝敗を判定する。",
+    flow:["setup","j_cases","j_fb"], steps:["設定","立論と判定","講評"] },
+  sr:     { label:"要約と反論", en:"Summary & Refute", tag:"要約して反論", needsSide:false,
+    desc:"AIの議論を要約し、反論し、自分の議論を出す（1人用）。",
+    flow:["setup","sr_play","sr_fb"], steps:["設定","スピーチ","評価"] }
+};
+
+/* 全モード共通の難易度レベル */
+const LEVELS = {
+  j12:  { label:"中1〜2",  en:"Beginner",     cefr:"A1–A2", note:"very simple, short sentences and basic everyday words; mostly present tense" },
+  j3h1: { label:"中3〜高1", en:"Intermediate", cefr:"A2–B1", note:"simple, clear sentences and common vocabulary" },
+  h23:  { label:"高2〜高3", en:"Advanced",     cefr:"B1–B2", note:"natural sentences with connectives (however, therefore) and a slightly wider vocabulary" }
+};
+function levelCfg(){ return LEVELS[state.level] || LEVELS.j3h1; }
+function levelInstr(){ const l=levelCfg(); return `Write for Japanese students at ${l.label} level (CEFR ${l.cefr}). Use ${l.note}.`; }
+
+/* Summary & Refute の各発話の立場（肯定・否定が交互）。利用者は #2 と #5 */
+const SR_SIDES = ["aff","neg","aff","neg","aff","neg"];
+const SR_USER = [1,4];
+const srIsUser = i => SR_USER.indexOf(i) >= 0;
+
+const state = {
+  mode:"debate", stage:"setup", motion:null, customMotion:"", side:null, level:"j3h1",
+  speech:null, question:"", answer:"", rebuttal:"", feedback:null,
+  stance:"", defQuestions:[], defAnswers:[], defIndex:0, defFeedback:null,
+  cases:null, verdict:"", verdictLang:"ja", judgeFeedback:null,
+  srTurns:[], srIndex:0, srFeedback:null,
+  srDraft:{summary:"",refutation:"",argument:""},
+  srHints:{aff:null,neg:null}, srHintOpen:{1:false,2:false}, srHintLoading:"", srHintError:"",
+  loading:false, error:"", demo:false, usingSample:false,
+  practiceKey:null, practiceEvaluationRank:"", completionMessage:""
+};
+
+let sessionInfo={mode:"guest",user:null,rankStatus:{current:"beginner",nextRank:"",currentACount:0,requiredA:0,remainingA:0},storage:""};
+let appReady=false;
+const RANK_NAMES={beginner:"Beginner",intermediate:"Intermediate",advanced:"Advanced"};
+function evaluationRankKey(){
+  const rank=(sessionInfo.rankStatus&&sessionInfo.rankStatus.current)||(sessionInfo.user&&sessionInfo.user.evaluationRank)||"beginner";
+  return RANK_NAMES[rank] ? rank : "beginner";
+}
+function evaluationRankName(rank=evaluationRankKey()){ return RANK_NAMES[rank]||RANK_NAMES.beginner; }
+function practiceEvaluationRankKey(){
+  return RANK_NAMES[state.practiceEvaluationRank] ? state.practiceEvaluationRank : evaluationRankKey();
+}
+function normalizeGrade(value){
+  const m=String(value||"").trim().toUpperCase().match(/[A-E]/);
+  return m ? m[0] : "";
+}
+function gradeRubric(){
+  const rank=practiceEvaluationRankKey();
+  const shared=`The learner's EVALUATION RANK is ${evaluationRankName(rank)}. This rank controls grading strictness. It is separate from the selected English language level.
+Prioritise the quality and relevance of the learner's ideas, completion of the assigned debate task, and real engagement with the other side. Judge whether the English communicates the meaning at the selected language level. Do not demand harder vocabulary or grammar than that language level. Minor grammar, spelling, or article errors must not lower the grade when the meaning is clear.
+Give exactly one overall grade. Use the full A-E range and do not automatically default to C or D. The grade value must be exactly one capital letter.`;
+  if(rank==="beginner") return `${shared}
+BEGINNER rubric — deliberately encouraging and content-first:
+A: The learner completes the core task, stays relevant, communicates one clear central idea, and gives at least one understandable reason, example, consequence, or connection. Simple or short English can earn A.
+B: The response is relevant and understandable with a clear idea, but one part of the task or its support is only partly developed.
+C: A relevant attempt is visible and the basic meaning can be understood, but important parts are incomplete, very brief, or weakly connected.
+D: Only a small part of the task is attempted, or the response is mostly unclear or off-topic.
+E: Blank, unusably incomplete, or unrelated to the task.
+When the response satisfies the Beginner A description, award A even if the English is simple.`;
+  if(rank==="intermediate") return `${shared}
+INTERMEDIATE rubric — moderately demanding:
+A: The full task is completed; the main idea is clear and relevant; reasons or impacts are developed; and the learner responds accurately to the debate context or opposing argument.
+B: Clear, relevant, and mostly complete, with one noticeable weakness in development, interaction, or precision.
+C: The basic task is completed and understandable, but reasoning, support, or response to the other side remains limited.
+D: Partly completed, unclear, or weakly connected to the debate.
+E: Very limited, unusably incomplete, or mostly off-task.`;
+  return `${shared}
+ADVANCED rubric — demanding but still fair to the selected English level:
+A: The response is accurate, complete, logically developed, and strategically engaged with the opposing reasoning. It uses specific reasons or impacts and makes a meaningful comparison, prioritisation, or explanation of why the point matters.
+B: Strong and relevant with clear reasoning, but missing one element of precision, depth, comparison, or strategic response.
+C: Understandable and basically complete, but development, weighing, or engagement with the other side is limited.
+D: Partly completed, unclear, insufficiently supported, or weakly connected to the central clash.
+E: Very limited, unusably incomplete, or mostly off-task.`;
+}
+const modeCfg   = () => MODES[state.mode];
+const oppSide   = () => state.side==="aff" ? "neg" : "aff";
+const sideLabel = s => s==="aff" ? "Affirmative" : "Negative";
+const sideJa    = s => s==="aff" ? "肯定側" : "否定側";
+function stageIndex(){ const i=modeCfg().flow.indexOf(state.stage); return i<0?0:i; }
+function esc(s){ return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+/* ============ Claude API (自分のサーバー経由) ============ */
+const wait = ms => new Promise(r=>setTimeout(r,ms));
+function getAppPassword(){
+  // 入口のパスワード画面で入力されたパスワードを、この端末のタブ内だけで保持します。
+  // AI・音声の通信時に x-app-password ヘッダとしてサーバーへ送ります。
+  return sessionStorage.getItem("APP_PASSWORD") || "";
+}
+function handleAuthError(){
+  sessionStorage.removeItem("APP_PASSWORD");
+  appReady=false;
+  showGate("パスワードが正しくないか、確認できませんでした。もう一度入力してください。");
+}
+
+function renderRankCard(){
+  return `<div class="rank-card"><div class="rank-line"><strong>評価ランク</strong><span class="rank-badge">Beginner</span></div><p>このゲスト専用版では、常にBeginner基準で評価します。英語レベルの設定とは別です。</p></div>`;
+}
+function renderAccountBar(){
+  const el=document.getElementById("accountBar");
+  if(!el) return;
+  if(!appReady){ el.innerHTML=""; return; }
+  el.innerHTML=`<div class="account-name"><strong>ゲスト利用</strong><br>アプリ内に記録を残さないモード・評価 Beginner基準</div><div class="account-nav"><button class="nav-btn logout" onclick="lockApp()">終了（ロック）</button></div>`;
+}
+async function verifyPassword(password){
+  const res=await fetch("/api/auth",{
+    method:"POST",
+    credentials:"same-origin",
+    headers:{"x-app-password":password}
+  });
+  let data={};
+  try{data=await res.json();}catch(_){}
+  if(!res.ok) throw new Error((data.error&&data.error.message)||"パスワードを確認できませんでした。");
+}
+async function initApp(){
+  sessionInfo={mode:"guest",user:null,rankStatus:{current:"beginner",nextRank:"",currentACount:0,requiredA:0,remainingA:0,fixedForGuest:true},storage:"none"};
+  const password=getAppPassword();
+  if(!password){showGate();return;}
+  try{
+    await verifyPassword(password);
+    appReady=true;
+    if(stepperEl) stepperEl.style.display="";
+    renderAccountBar();
+    render();
+  }catch(_){
+    sessionStorage.removeItem("APP_PASSWORD");
+    showGate("パスワードをもう一度入力してください。");
+  }
+}
+function showGate(msg){
+  appReady=false;
+  const bar=document.getElementById("accountBar"); if(bar) bar.innerHTML="";
+  if(stepperEl){ stepperEl.style.display="none"; stepperEl.innerHTML=""; }
+  app.innerHTML=`<div class="card">
+    <p class="eyebrow">Guest Access</p>
+    <h2 class="section-h">パスワードを入力してください</h2>
+    <p class="lead">先生から配られたパスワードを入れると、練習を始められます。この版では練習の記録は保存されません。</p>
+    ${msg?`<div class="error">${esc(msg)}</div>`:""}
+    <input type="password" id="gatePass" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="パスワード" onkeydown="if(event.key==='Enter'){event.preventDefault();submitGate();}">
+    <button class="btn" style="margin-top:12px" onclick="submitGate()">練習を始める</button>
+  </div>`;
+  const inp=document.getElementById("gatePass"); if(inp) inp.focus();
+}
+async function submitGate(){
+  const inp=document.getElementById("gatePass");
+  const val=inp?String(inp.value||"").trim():"";
+  if(!val){ showGate("パスワードを入力してください。"); return; }
+  const button=document.querySelector("#app .btn");
+  if(button){button.disabled=true;button.textContent="確認しています…";}
+  try{
+    await verifyPassword(val);
+    sessionStorage.setItem("APP_PASSWORD", val);
+    appReady=true;
+    if(stepperEl) stepperEl.style.display="";
+    renderAccountBar();
+    render();
+  }catch(e){
+    showGate(e.message||"パスワードを確認できませんでした。");
+  }
+}
+function lockApp(){
+  sessionStorage.removeItem("APP_PASSWORD");
+  appReady=false;
+  showGate();
+}
+async function logoutApp(){ lockApp(); }
+function createPracticeKey(){
+  if(window.crypto&&crypto.randomUUID) return crypto.randomUUID();
+  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+function markPracticeComplete(){
+  state.completionMessage="この練習内容や評価は、アプリ内の記録として保存されません。";
+}
+function completionStatusBlock(){
+  if(!state.completionMessage) return "";
+  return `<div class="completion-note">${esc(state.completionMessage)}</div>`;
+}
+
+/* AIへの指示文はサーバーの中に固定されています。ここからは送りません。
+   送るのは「どの練習か（task）」と、論題や生徒の発話などの項目だけです。 */
+async function callClaude({task, vars}){
+  let res;
+  try{
+    res = await fetch("/api/claude",{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "x-app-password": getAppPassword()
+      },
+      body:JSON.stringify({ task, vars: Object.assign({
+        level: state.level,
+        rank: practiceEvaluationRankKey(),
+        side: state.side
+      }, vars || {}) })
+    });
+  }catch(netErr){
+    throw new Error("サーバーに接続できませんでした。server.js は起動していますか？ "+(netErr.message||netErr));
+  }
+  if(!res.ok){
+    let detail="";
+    try{ const e=await res.json(); detail=(e&&e.error&&e.error.message)||JSON.stringify(e); }
+    catch(_){ try{ detail=await res.text(); }catch(__){} }
+    if(res.status===401){
+      handleAuthError();
+      throw new Error("ログインが必要です。入口のパスワード画面に戻ります。");
+    }
+    throw new Error("APIエラー "+res.status+(detail?("： "+String(detail).slice(0,200)):""));
+  }
+  const data = await res.json();
+  const txt = (data.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("\n").trim();
+  if(!txt) throw new Error("空の応答が返りました");
+  return txt;
+}
+function parseJSON(t){
+  let s=(t||"").trim().replace(/^```json/i,"").replace(/^```/,"").replace(/```$/,"").trim();
+  const i=s.indexOf("{"), j=s.lastIndexOf("}");
+  if(i>=0 && j>i) s=s.slice(i,j+1);
+  return JSON.parse(s);
+}
+
+/* ============ sample data (AIなしのデモ用) ============ */
+const SAMPLE = [
+  { neg:{greeting:"Hello everyone. I stand on the negative side.",signpost:"I will give three reasons why free smartphone use at school is dangerous.",body:[
+      {label:"Present Situation",text:"Right now, many students already check their phones very often, even during breaks."},
+      {label:"Cause",text:"If we allow free use in school, students will look at games and social media during lessons instead of studying."},
+      {label:"Seriousness",text:"As a result, grades will fall and classrooms will lose focus, which is a serious problem for everyone."}],closing:"For these reasons, we should not allow free smartphone use. Thank you."},
+    aff:{greeting:"Hello everyone. I stand on the affirmative side.",signpost:"I will give three reasons why students should use smartphones freely at school.",body:[
+      {label:"Problem",text:"Many students cannot find information quickly because phones are banned in class."},
+      {label:"Solution",text:"If we allow free use, students can search words, check facts, and learn at their own speed."},
+      {label:"Importance",text:"This matters because digital skills are necessary for the future, and school should prepare students for it."}],closing:"For these reasons, we should allow free smartphone use. Thank you."} },
+  { neg:{greeting:"Hello everyone. I stand on the negative side.",signpost:"I will give three reasons why we should keep school uniforms.",body:[
+      {label:"Present Situation",text:"Now, uniforms make all students look equal and save families money."},
+      {label:"Cause",text:"If we abolish uniforms, students will compete over fashion and some families cannot afford new clothes."},
+      {label:"Seriousness",text:"This will cause bullying and money problems that seriously hurt students from poorer homes."}],closing:"For these reasons, we should keep uniforms. Thank you."},
+    aff:{greeting:"Hello everyone. I stand on the affirmative side.",signpost:"I will give three reasons why we should abolish school uniforms.",body:[
+      {label:"Problem",text:"Uniforms are often uncomfortable and do not fit every student's body or the weather."},
+      {label:"Solution",text:"If students wear their own clothes, they feel more comfortable and can express themselves."},
+      {label:"Importance",text:"This is important because comfort and freedom help students focus and feel respected."}],closing:"For these reasons, we should abolish uniforms. Thank you."} },
+  { neg:{greeting:"Hello everyone. I stand on the negative side.",signpost:"I will give three reasons why homework does more good than harm.",body:[
+      {label:"Present Situation",text:"Now, homework helps students review what they learned in class."},
+      {label:"Cause",text:"Without homework, students will forget lessons quickly and stop studying at home."},
+      {label:"Seriousness",text:"This will lower their skills and exam results, which is a serious loss for their future."}],closing:"For these reasons, homework is more good than harm. Thank you."},
+    aff:{greeting:"Hello everyone. I stand on the affirmative side.",signpost:"I will give three reasons why homework does more harm than good.",body:[
+      {label:"Problem",text:"Students today get too much homework and have little time to rest or sleep."},
+      {label:"Solution",text:"If we reduce homework, students can relax, exercise, and enjoy their hobbies."},
+      {label:"Importance",text:"This matters because health and free time are important for young people's growth."}],closing:"For these reasons, homework does more harm than good. Thank you."} },
+  { neg:{greeting:"Hello everyone. I stand on the negative side.",signpost:"I will give three reasons why club activities should stay required.",body:[
+      {label:"Present Situation",text:"Now, club activities help students make friends and learn teamwork."},
+      {label:"Cause",text:"If clubs become optional, many students will stay home and miss these experiences."},
+      {label:"Seriousness",text:"This will weaken school spirit and social skills, which seriously affects student life."}],closing:"For these reasons, clubs should stay required. Thank you."},
+    aff:{greeting:"Hello everyone. I stand on the affirmative side.",signpost:"I will give three reasons why club activities should be optional.",body:[
+      {label:"Problem",text:"Some students are forced to join clubs even when they are tired or want to study."},
+      {label:"Solution",text:"If clubs are optional, students can choose how to use their time after school."},
+      {label:"Importance",text:"This is important because students should be free to decide their own activities."}],closing:"For these reasons, clubs should be optional. Thank you."} },
+  { neg:{greeting:"Hello everyone. I stand on the negative side.",signpost:"I will give three reasons why teachers should choose the seats.",body:[
+      {label:"Present Situation",text:"Now, teachers choose seats so students can focus and meet new classmates."},
+      {label:"Cause",text:"If students choose freely, they will sit only with close friends and chat during class."},
+      {label:"Seriousness",text:"This will reduce concentration and leave some students alone, which is a serious problem."}],closing:"For these reasons, teachers should choose the seats. Thank you."},
+    aff:{greeting:"Hello everyone. I stand on the affirmative side.",signpost:"I will give three reasons why students should choose their own seats.",body:[
+      {label:"Problem",text:"When teachers decide seats, some students sit far from the board or next to people they dislike."},
+      {label:"Solution",text:"If students choose their own seats, they can sit comfortably and study better."},
+      {label:"Importance",text:"This matters because comfort and trust help students learn and feel happy at school."}],closing:"For these reasons, students should choose their seats. Thank you."} }
+];
+const motionIdx = () => { const i = MOTIONS.indexOf(state.motion); return (i>=0 && i<SAMPLE.length) ? i : 0; };
+function normalizeMotion(s){ return (s||"").replace(/\s+/g," ").trim(); }
+function sampleSpeech(){ return SAMPLE[motionIdx()][oppSide()]; }
+function sampleAnswer(){ return "That is a good question. However, I still believe my side is right. With clear rules and good planning, the problem you mentioned can be solved, so my main point stays strong."; }
+function sampleFeedback(){ return {
+  grade:"B",
+  good:"相手の立論を聞いて、自分の立場から質問と反論を組み立てられています。やり取りが「議論」の形になっているのがよい点です。",
+  next:"反論では「相手のどの主張に・なぜ反対か・代わりにどう考えるか」を一文ずつ分けると、ねらいがはっきり伝わります。",
+  english:"短い文を because / but / so でつなぐと、論理の流れが明確になります。",
+  modelRebuttal:"The opponent says free phone use will distract students, but clear class rules can prevent that. With teacher guidance, phones become a learning tool, not a problem." }; }
+function sampleDefendQuestions(){ return [
+  "You say your idea is good, but some people still disagree. Why are they wrong?",
+  "What will you do if your plan causes a new problem later?" ]; }
+function sampleDefendFeedback(){ return {
+  grade:"B",
+  good:"相手の質問から逃げずに、自分の立場を保って答えられています。",
+  next:"「まず結論 → 次に理由」の順で答えると、短くても伝わりやすくなります。",
+  english:"Even if ... , we can ... の形を使うと、反論をかわしながら主張を守れます。",
+  model:"Even if some people disagree, clear rules can solve their worries. So my main point still stands." }; }
+function sampleJudgeCases(){ const s=SAMPLE[motionIdx()];
+  return { aff:{signpost:s.aff.signpost, body:s.aff.body.slice(0,2)},
+           neg:{signpost:s.neg.signpost, body:s.neg.body.slice(0,2)} }; }
+function sampleJudgeFeedback(){ return {
+  grade:"B",
+  decision:"この試合は否定側の勝ちと考えます。肯定側の利益より、否定側が示した実害のほうが具体的だったためです。",
+  clash:"主な対立点は「メリットの大きさ」対「実害の深刻さ」でした。",
+  comment:"勝敗だけでなく理由を挙げられているのが良い点です。どちらの論点がより重要かを比べると、さらに説得力が増します。",
+  tip:"両者が同意している点は外し、対立している点だけを比べると判定がぶれません。" }; }
+
+/* ============ AI generators ============ */
+/* AIへの指示文はサーバーの中に固定されています。
+   ここから送るのは「どの練習か（task）」と、論題や生徒の発話などの項目だけです。 */
+async function generateSpeech(){
+  if(state.demo){ await wait(500); const sp=sampleSpeech(); state.speech=sp; state.usingSample=true; return; }
+  const out = await callClaude({ task:"speech", vars:{ motion: state.motion } });
+  state.speech = parseJSON(out);
+}
+function speechText(sp){ return [sp.greeting,sp.signpost,...(sp.body||[]).map(b=>b.text),sp.closing].filter(Boolean).join(" "); }
+
+async function generateAnswer(){
+  if(state.demo){ await wait(450); state.answer=sampleAnswer(); state.usingSample=true; return; }
+  state.answer = await callClaude({ task:"answer", vars:{
+    motion: state.motion, speech: speechText(state.speech), question: state.question } });
+}
+async function generateFeedback(){
+  if(state.demo){ await wait(600); state.feedback=sampleFeedback(); state.usingSample=true; return; }
+  const out = await callClaude({ task:"feedback", vars:{
+    motion: state.motion, speech: speechText(state.speech), question: state.question,
+    answer: state.answer, rebuttal: state.rebuttal } });
+  const j=parseJSON(out); j.grade=normalizeGrade(j.grade); state.feedback=j;
+}
+
+async function generateStanceQuestions(){
+  state.defAnswers=[]; state.defIndex=0;
+  if(state.demo){ await wait(500); state.defQuestions=sampleDefendQuestions(); state.usingSample=true; return; }
+  const out = await callClaude({ task:"stanceQuestions", vars:{ motion: state.motion, stance: state.stance } });
+  const j = parseJSON(out); state.defQuestions = (j.questions||[]).slice(0,2);
+  if(state.defQuestions.length===0) throw new Error("質問が取得できませんでした");
+}
+async function generateDefendFeedback(){
+  if(state.demo){ await wait(600); state.defFeedback=sampleDefendFeedback(); state.usingSample=true; return; }
+  const qa = state.defQuestions.map((q,i)=>`Q${i+1}: ${q}\nA${i+1}: ${state.defAnswers[i]||""}`).join("\n");
+  const out = await callClaude({ task:"defendFeedback", vars:{
+    motion: state.motion, stance: state.stance, qa } });
+  const j=parseJSON(out); j.grade=normalizeGrade(j.grade); state.defFeedback=j;
+}
+
+async function generateJudgeCases(){
+  state.verdict="";
+  if(state.demo){ await wait(600); state.cases=sampleJudgeCases(); state.usingSample=true; return; }
+  const out = await callClaude({ task:"judgeCases", vars:{ motion: state.motion } });
+  state.cases = parseJSON(out);
+}
+async function generateJudgeFeedback(){
+  if(state.demo){ await wait(600); state.judgeFeedback=sampleJudgeFeedback(); state.usingSample=true; return; }
+  const out = await callClaude({ task:"judgeFeedback", vars:{
+    motion: state.motion,
+    affCase: speechText(state.cases.aff),
+    negCase: speechText(state.cases.neg),
+    verdict: state.verdict } });
+  const j=parseJSON(out); j.grade=normalizeGrade(j.grade); state.judgeFeedback=j;
+}
+
+/* ============ Summary & Refute generators ============ */
+function srText(t){ if(!t) return ""; return [t.summary,t.refutation,t.signpost,t.argument].filter(Boolean).join(" "); }
+async function generateSrAI(i){
+  const side = SR_SIDES[i];
+  if(state.demo){ await wait(500); state.srTurns[i]=srSampleAI(i,side); state.usingSample=true; return; }
+  if(i===0){
+    const out = await callClaude({ task:"srOpen", vars:{ motion: state.motion } });
+    const j=parseJSON(out); state.srTurns[i]={speaker:"ai",side,kind:"open",signpost:j.signpost||"",argument:j.argument||""};
+  } else {
+    const prev = state.srTurns[i-1] || {};
+    const out = await callClaude({ task:"srTurn", vars:{
+      motion: state.motion, prevArgument: prev.argument||"", srSide: side } });
+    const j=parseJSON(out); state.srTurns[i]={speaker:"ai",side,kind:"sr",summary:j.summary||"",refutation:j.refutation||"",signpost:j.signpost||"",argument:j.argument||""};
+  }
+}
+async function generateSrFeedback(){
+  if(state.demo){ await wait(600); state.srFeedback=srSampleFeedback(); state.usingSample=true; return; }
+  const t1=state.srTurns[1]||{}, t4=state.srTurns[4]||{};
+  const prev1=(state.srTurns[0]||{}).argument||"", prev4=(state.srTurns[3]||{}).argument||"";
+  const out = await callClaude({ task:"srFeedback", vars:{
+    motion: state.motion,
+    prev1, t1summary: t1.summary||"", t1refutation: t1.refutation||"", t1argument: t1.argument||"",
+    prev4, t4summary: t4.summary||"", t4refutation: t4.refutation||"", t4argument: t4.argument||"" } });
+  const j=parseJSON(out); j.grade=normalizeGrade(j.grade); state.srFeedback=j;
+}
+function cleanHintItems(items, maxItems){
+  return (Array.isArray(items)?items:[])
+    .map(x=>String(x||"").replace(/\s+/g," ").trim().slice(0,100))
+    .filter(Boolean)
+    .slice(0,maxItems);
+}
+function srSampleHints(side){
+  return {
+    stakeholders:["生徒（学習時間・負担）","保護者（家庭での生活）","教員（授業と課題の設計）","学校（学習成果と校則）"],
+    arguments:side==="aff"
+      ? ["生徒：休息時間を確保できる","家庭：一緒に過ごす時間が増える","学校：授業中の集中が高まる"]
+      : ["生徒：復習の機会が減る","教員：理解度を確認しにくい","学校：学習習慣が弱くなる"]
+  };
+}
+async function generateSrHints(side){
+  if(state.demo){ await wait(350); return srSampleHints(side); }
+  const out = await callClaude({ task:"srHints", vars:{ motion: state.motion, srSide: side } });
+  const j=parseJSON(out);
+  const hints={stakeholders:cleanHintItems(j.stakeholders,7),arguments:cleanHintItems(j.arguments,5)};
+  if(!hints.stakeholders.length&&!hints.arguments.length) throw new Error("ヒントを取得できませんでした。");
+  return hints;
+}
+
+function srSampleAI(i, side){
+  if(i===0) return {speaker:"ai",side,kind:"open",signpost:"My argument is student freedom.",argument:"Students should be able to choose because they know their own needs. When they choose freely, they feel responsible and study harder."};
+  return {speaker:"ai",side,kind:"sr",
+    summary:"The previous speaker said that free choice always helps students.",
+    refutation:"However, this is not always true, because some students make poor choices without guidance. Therefore, his or her argument does not stand.",
+    signpost:"Let me move on to my argument. My argument is fairness.",
+    argument:"A clear rule treats everyone the same, so no student feels left out."};
+}
+function srSampleFeedback(){ return {
+  grade:"B",
+  summary:"相手の議論の中心を短くつかめています。キーワードを1つ入れると、より正確な要約になります。",
+  refutation:"not true / not important / not relevant の型を使えています。反論の理由（because〜）をもう一歩具体的にすると強くなります。",
+  argument:"自分の新しい議論を立場に沿って1つ出せています。最初に結論（headline）を言うと伝わりやすいです。",
+  english:"短い文を however / because / therefore でつなぐと、要約→反論→議論の流れがはっきりします。",
+  model:"The previous speaker said that phones help students learn. However, this is not always true, because many students use phones for games in class. Therefore, the argument does not stand. My argument is focus: clear rules help students concentrate and study better." }; }
+
+/* ============ speech synthesis ============ */
+const currentAudio=new Audio();
+currentAudio.preload="auto";
+currentAudio.playsInline=true;
+currentAudio.setAttribute("aria-hidden","true");
+currentAudio.style.display="none";
+document.body.appendChild(currentAudio);
+let ttsBusy=false;
+const ttsCache=new Map();
+function fallbackSpeak(text){
+  if(!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang="en-US";
+  u.rate=.92;
+  u.pitch=1.0;
+  window.speechSynthesis.speak(u);
+}
+function setSpeakButtonsBusy(busy){
+  document.querySelectorAll(".speak-btn").forEach(b=>{
+    if(!b.dataset.label) b.dataset.label=b.textContent;
+    b.disabled=busy;
+    b.textContent=busy ? "⏳ 準備中…" : b.dataset.label;
+  });
+}
+function rememberTtsUrl(key,url){
+  if(ttsCache.size>=24){
+    const oldest=ttsCache.keys().next().value;
+    URL.revokeObjectURL(ttsCache.get(oldest));
+    ttsCache.delete(oldest);
+  }
+  ttsCache.set(key,url);
+}
+function waitForAudioReady(audio){
+  if(audio.readyState>=2) return Promise.resolve();
+  return new Promise((resolve,reject)=>{
+    let timer;
+    const done=()=>{ clearTimeout(timer); audio.removeEventListener("canplay",ok); audio.removeEventListener("error",bad); };
+    const ok=()=>{ done(); resolve(); };
+    const bad=()=>{ done(); reject(new Error("音声を再生できませんでした。")); };
+    audio.addEventListener("canplay",ok,{once:true});
+    audio.addEventListener("error",bad,{once:true});
+    timer=setTimeout(()=>{ done(); reject(new Error("音声の準備に時間がかかっています。")); },10000);
+  });
+}
+async function speak(text, btn){
+  text=String(text||"").trim();
+  if(!text || ttsBusy) return;
+  ttsBusy=true;
+  setSpeakButtonsBusy(true);
+  try{ currentAudio.pause(); currentAudio.currentTime=0; }catch(_){}
+  if("speechSynthesis" in window) window.speechSynthesis.cancel();
+  try{
+    const key=text.slice(0,4096);
+    let url=ttsCache.get(key);
+    if(!url){
+      const res=await fetch("/api/tts",{
+        method:"POST",
+        headers:{"Content-Type":"application/json","x-app-password":getAppPassword()},
+        body:JSON.stringify({text:key})
+      });
+      if(res.status===401){ handleAuthError(); throw new Error("ログインが必要です。入口のパスワード画面に戻ります。"); }
+      if(!res.ok){ let detail=""; try{ detail=(await res.json()).error.message; }catch(_){} throw new Error(detail||"音声の生成に失敗しました。"); }
+      const blob=await res.blob();
+      if(!blob.size) throw new Error("音声データが空です。");
+      url=URL.createObjectURL(blob);
+      rememberTtsUrl(key,url);
+    }
+    // APIから音声全体を受信したBlob URLを、同じaudio要素で再生します。
+    // 再生中の追加通信を避けるため、PCでも途切れにくくなります。
+    currentAudio.src=url;
+    currentAudio.currentTime=0;
+    currentAudio.load();
+    await waitForAudioReady(currentAudio);
+    await currentAudio.play();
+  }catch(err){
+    console.warn("OpenAI音声を再生できなかったため、端末の読み上げに切り替えます。",err);
+    fallbackSpeak(text);
+  }finally{
+    ttsBusy=false;
+    setSpeakButtonsBusy(false);
+  }
+}
+
+/* ============ voice input (record → OpenAI transcription, パスワードつき) ============ */
+let mediaRec=null, mediaChunks=[], mediaId=null, mediaBtn=null, mediaLang="en", mediaStream=null, mediaDiscard=false;
+function micBtn(id, lang){
+  lang = lang || "en-US";
+  const jp = String(lang).startsWith("ja");
+  return `<button type="button" onclick="toggleDictation('${id}','${lang}',this)" style="font-family:'Archivo',sans-serif;font-size:.72rem;letter-spacing:.04em;border:1.5px solid var(--line);background:transparent;color:var(--chamber);border-radius:20px;padding:6px 14px;cursor:pointer;margin:8px 0 0;">🎤 話す (${jp?"日本語":"English"})</button>`;
+}
+function micLabel(btn){ return (btn && btn.getAttribute("data-label")) || "🎤 話す"; }
+function setMic(btn,mode){ if(!btn) return;
+  const map={ idle:["","transparent","var(--chamber)","var(--line)"],
+              rec:["● 録音中… タップで停止","var(--neg)","#fff","var(--neg)"],
+              busy:["⏳ 文字起こし中…","var(--brass)","#fff","var(--brass)"] };
+  const m=map[mode]||map.idle;
+  btn.textContent = mode==="idle" ? micLabel(btn) : m[0];
+  btn.style.background=m[1]; btn.style.color=m[2]; btn.style.borderColor=m[3]; }
+function pickMime(){
+  const c=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg;codecs=opus"];
+  if(window.MediaRecorder && MediaRecorder.isTypeSupported){ for(const x of c){ if(MediaRecorder.isTypeSupported(x)) return x; } }
+  return "";
+}
+function resetMedia(){ mediaRec=null; mediaChunks=[]; mediaId=null; mediaBtn=null; mediaDiscard=false; }
+function stopTracks(){ if(mediaStream){ mediaStream.getTracks().forEach(t=>t.stop()); mediaStream=null; } }
+async function toggleDictation(id, lang, btn){
+  if(mediaRec && mediaRec.state==="recording"){ mediaRec.stop(); return; } // 同じボタンで停止→文字起こし
+  if(!navigator.mediaDevices || !window.MediaRecorder){ alert("この環境では録音に対応していません。Chrome / Edge / Safari でお試しください。"); return; }
+  let stream;
+  try{ stream = await navigator.mediaDevices.getUserMedia({audio:true}); }
+  catch(_){ alert("マイクの使用が許可されていません。ブラウザのマイク許可を確認してください。"); return; }
+  mediaStream=stream; mediaId=id; mediaBtn=btn||null; mediaLang=String(lang).startsWith("ja")?"ja":"en"; mediaChunks=[]; mediaDiscard=false;
+  if(mediaBtn && !mediaBtn.getAttribute("data-label")) mediaBtn.setAttribute("data-label", mediaBtn.textContent);
+  const mime=pickMime();
+  try{ mediaRec = mime ? new MediaRecorder(stream,{mimeType:mime}) : new MediaRecorder(stream); }
+  catch(_){ try{ mediaRec=new MediaRecorder(stream); }catch(__){ alert("録音を開始できませんでした。"); stopTracks(); return; } }
+  mediaRec.ondataavailable = ev=>{ if(ev.data && ev.data.size>0) mediaChunks.push(ev.data); };
+  mediaRec.onstop = ()=>{ if(mediaDiscard){ stopTracks(); setMic(mediaBtn,"idle"); resetMedia(); return; } transcribeChunks(); };
+  mediaRec.start();
+  setMic(mediaBtn,"rec");
+}
+async function transcribeChunks(){
+  const btn=mediaBtn, id=mediaId, wlang=mediaLang;
+  stopTracks();
+  const ta=document.getElementById(id);
+  if(!mediaChunks.length){ setMic(btn,"idle"); resetMedia(); return; }
+  const type=(mediaRec && mediaRec.mimeType) || (mediaChunks[0] && mediaChunks[0].type) || "audio/webm";
+  const blob=new Blob(mediaChunks,{type});
+  setMic(btn,"busy");
+  try{
+    const res=await fetch("/api/transcribe",{ method:"POST",
+      headers:{ "Content-Type":type, "x-lang":wlang, "x-app-password":getAppPassword() }, body:blob });
+    if(res.status===401){ handleAuthError(); throw new Error("ログインが必要です。入口のパスワード画面に戻ります。"); }
+    if(!res.ok){ let d=""; try{ const e=await res.json(); d=(e.error&&(e.error.message||e.error))||JSON.stringify(e); }catch(_){ try{ d=await res.text(); }catch(__){} }
+      throw new Error("文字起こしエラー "+res.status+"："+String(d).slice(0,180)); }
+    const data=await res.json();
+    const text=(data.text||"").trim();
+    if(ta && text){ const base=ta.value?ta.value.replace(/\s+$/,"")+" ":""; ta.value=(base+text).replace(/\s{2,}/g," "); }
+  }catch(err){ alert(err.message||String(err)); }
+  finally{ setMic(btn,"idle"); resetMedia(); }
+}
+function stopDictation(){ if(mediaRec && mediaRec.state==="recording"){ mediaDiscard=true; try{ mediaRec.stop(); }catch(_){} } stopTracks(); }
+
+/* ============ render helpers ============ */
+const app = document.getElementById("app");
+const stepperEl = document.getElementById("stepper");
+
+function renderStepper(){
+  stepperEl.style.display="flex";
+  const steps=modeCfg().steps, cur=stageIndex();
+  stepperEl.innerHTML = steps.map((s,i)=>{ const cls=i===cur?"active":(i<cur?"done":"");
+    return `<div class="step ${cls}"><span class="no">${String(i+1).padStart(2,"0")}</span>${s}</div>`; }).join("");
+}
+function metaRow(){
+  const p=[];
+  if(modeCfg().needsSide && state.side){
+    p.push(`<span class="pill" style="border-color:var(--${state.side});color:var(--${state.side})">あなた：${sideJa(state.side)}</span>`);
+    p.push(`<span class="pill" style="border-color:var(--${oppSide()});color:var(--${oppSide()})">AI：${sideJa(oppSide())}</span>`);
+  } else if(state.mode==="judge"){
+    p.push(`<span class="pill" style="border-color:var(--brass);color:var(--brass)">あなた：ジャッジ</span>`);
+  }
+  p.push(`<span class="pill">${modeCfg().label}</span>`);
+  p.push(`<span class="pill" style="border-color:var(--brass);color:var(--brass)">英語 ${levelCfg().label}</span>`);
+  p.push(`<span class="pill" style="border-color:var(--aff);color:var(--aff)">評価 ${esc(evaluationRankName(practiceEvaluationRankKey()))}</span>`);
+  p.push(`<span class="pill motion-pill">${esc(state.motion)}</span>`);
+  if(state.usingSample) p.push(`<span class="pill" style="border-color:var(--brass);color:var(--brass)">サンプル · AI接続なし</span>`);
+  return `<div class="meta-row">${p.join("")}</div>`;
+}
+function renderSpeech(sp, sideCls, headLabel){
+  const body=(sp.body||[]).map(b=>`<p class="sp-line"><span class="sp-label">${esc(b.label)}</span>${esc(b.text)}</p>`).join("");
+  const full=speechText(sp);
+  return `<div class="turn ai ${sideCls}"><div class="turn-head">${headLabel}
+      <button class="speak-btn" onclick="speak(${JSON.stringify(full).replace(/"/g,"&quot;")}, this)">▶ Listen</button><span class="listen-note">一度だけ押して、少し待ってください</span></div>
+    <div class="turn-body">
+      ${sp.greeting?`<p class="sp-line">${esc(sp.greeting)}</p>`:""}
+      ${sp.signpost?`<p class="sp-line"><span class="sp-label">Signpost</span>${esc(sp.signpost)}</p>`:""}
+      ${body}
+      ${sp.closing?`<p class="sp-line">${esc(sp.closing)}</p>`:""}
+    </div></div>`;
+}
+function youTurn(label,text){ return `<div class="turn you"><div class="turn-head">You — ${label}</div><div class="turn-body">${esc(text)}</div></div>`; }
+function aiAnswerTurn(){ return `<div class="turn ai ${oppSide()}"><div class="turn-head">${sideLabel(oppSide())} speaker — 応答
+  <button class="speak-btn" onclick="speak(${JSON.stringify(state.answer).replace(/"/g,"&quot;")}, this)">▶ Listen</button><span class="listen-note">一度だけ押して、少し待ってください</span></div>
+  <div class="turn-body">${esc(state.answer)}</div></div>`; }
+function aiQuestionTurn(text,n){ return `<div class="turn ai ${oppSide()}"><div class="turn-head">${sideLabel(oppSide())} speaker — 質問 ${n}
+  <button class="speak-btn" onclick="speak(${JSON.stringify(text).replace(/"/g,"&quot;")}, this)">▶ Listen</button><span class="listen-note">一度だけ押して、少し待ってください</span></div>
+  <div class="turn-body">${esc(text)}</div></div>`; }
+function loadingBlock(msg){ return `<div class="loading"><svg class="pod" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 13l-7.5 7.5a2.1 2.1 0 0 1-3-3L11 10"/><path d="M9 8l7 7"/><path d="M13 4l7 7"/></svg>${msg}</div>`; }
+function errorBlock(){ return state.error ? `<div class="error">${esc(state.error)}<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" style="width:auto" onclick="retry()">もう一度</button><button class="btn ghost" style="width:auto" onclick="switchToDemo()">サンプルで続ける（AIなし）</button></div></div>` : ""; }
+function roundEndButtons(){ return `${completionStatusBlock()}<div class="btn-row"><button class="btn ghost" onclick="resetSameMotion()">同じ設定でもう一度</button><button class="btn" onclick="resetAll()">新しいラウンド</button></div>`; }
+function gradeHeading(grade){
+  const g=normalizeGrade(grade);
+  return g?`<div class="grade-heading"><span class="grade-badge">${g}</span><div class="grade-text"><strong>今回の総合評価：${g}</strong><br>${esc(evaluationRankName(practiceEvaluationRankKey()))}基準で内容と課題達成を中心に評価しています。英語の難しさは、別に選んだ学習レベルに合わせています。</div></div>`:"";
+}
+function fbCard(title, items, model, grade){
+  const rows=items.map(it=>`<div class="fb-item ${it.cls}"><div class="h">${it.h}</div><p>${esc(it.p)}</p></div>`).join("");
+  const m = model ? `<div class="model"><div class="h">${model.h}</div><p${model.plain?' style="font-style:normal"':''}>${esc(model.p)}</p></div>` : "";
+  return `<div class="card"><p class="eyebrow">Feedback</p><h2 class="section-h">${title}</h2>${gradeHeading(grade)}${rows}${m}${roundEndButtons()}</div>`;
+}
+function srTurnHead(i, t){
+  const round = i<3 ? "1週目" : "2週目";
+  const who = t.speaker==="you" ? "あなた" : "AI";
+  return `Speech ${i+1} · ${round} · ${sideLabel(t.side)}（${sideJa(t.side)}）· ${who}`;
+}
+function srRenderTurn(t, i){
+  if(!t) return "";
+  const isYou = t.speaker==="you";
+  const rows=[];
+  if(t.summary)    rows.push(`<p class="sp-line"><span class="sp-label">Summary</span>${esc(t.summary)}</p>`);
+  if(t.refutation) rows.push(`<p class="sp-line"><span class="sp-label">Refutation</span>${esc(t.refutation)}</p>`);
+  if(t.signpost)   rows.push(`<p class="sp-line"><span class="sp-label">Signposting</span>${esc(t.signpost)}</p>`);
+  if(t.argument)   rows.push(`<p class="sp-line"><span class="sp-label">Argument</span>${esc(t.argument)}</p>`);
+  const listen = isYou ? "" : `<button class="speak-btn" onclick="speak(${JSON.stringify(srText(t)).replace(/"/g,"&quot;")}, this)">▶ Listen</button><span class="listen-note">一度だけ押して、少し待ってください</span>`;
+  return `<div class="turn ${isYou?'you':'ai '+t.side}"><div class="turn-head">${srTurnHead(i,t)} ${listen}</div><div class="turn-body">${rows.join("")}</div></div>`;
+}
+function srHintPanel(side){
+  const hints=state.srHints[side]||null;
+  const panels=[];
+  for(const kind of [1,2]){
+    if(!state.srHintOpen[kind]) continue;
+    const title=kind===1?"ヒント1：関係する人・団体・影響を受けるもの":"ヒント2：あなたの立場の議論";
+    let body="";
+    if(state.srHintLoading===side) body=loadingBlock("ヒントを準備しています…");
+    else if(state.srHintError) body=`<div class="error">${esc(state.srHintError)}<button class="btn ghost" style="margin-top:8px" onclick="retrySrHints('${side}')">もう一度</button></div>`;
+    else {
+      const items=hints?(kind===1?hints.stakeholders:hints.arguments):[];
+      body=items&&items.length?`<ul>${items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<p class="hint">ヒントはまだありません。</p>`;
+    }
+    panels.push(`<div class="hint-panel"><h3>${title}</h3>${body}</div>`);
+  }
+  return `<div class="hint-tools"><div class="hint-tools-title">必要なときだけ開くヒント</div><p class="hint-tools-note">自分で考えたい場合は、開かずにそのまま進められます。ヒントは短い発想のきっかけだけを示します。</p><div class="hint-toggle-row"><button type="button" class="hint-toggle ${state.srHintOpen[1]?'open':''}" aria-expanded="${state.srHintOpen[1]?'true':'false'}" onclick="toggleSrHint(1,'${side}')">ヒント1　関係者・団体など</button><button type="button" class="hint-toggle ${state.srHintOpen[2]?'open':''}" aria-expanded="${state.srHintOpen[2]?'true':'false'}" onclick="toggleSrHint(2,'${side}')">ヒント2　${sideJa(side)}の議論</button></div>${panels.join("")}</div>`;
+}
+
+/* ============ render ============ */
+function render(){
+  renderAccountBar();
+  if(!appReady){ stepperEl.style.display="none"; app.innerHTML=`<div class="card">${loadingBlock("利用情報を確認しています…")}</div>`; return; }
+  renderStepper();
+  let html="";
+  if(sessionInfo.mode==="guest" && state.stage==="setup") html+=`<div class="guest-notice"><strong>ゲスト利用中：</strong>このアプリは練習内容・評価・完了回数をファイルやデータベースへ保存しません。AI処理のため、入力内容は外部APIへ送信されます。</div>`;
+
+  if(state.stage==="setup"){
+    html += `<div class="card"><p class="eyebrow">Practice Mode</p><h2 class="section-h">練習モードを選ぶ</h2>
+      ${Object.keys(MODES).map(k=>{const m=MODES[k];return `<button class="motion ${state.mode===k?'sel':''}" onclick="pickMode('${k}')"><span class="thw">${m.en} · ${m.tag}</span>${m.label} — ${m.desc}</button>`;}).join("")}
+    </div>
+    <div class="card"><p class="eyebrow">Evaluation Rank</p><h2 class="section-h">評価ランク</h2>
+      ${renderRankCard()}
+      <p class="hint">このゲスト専用版ではBeginner固定です。</p>
+    </div>
+    <div class="card"><p class="eyebrow">English Level</p><h2 class="section-h">使う英語のレベルを選ぶ</h2>
+      <p class="lead">AIが使う語彙や文の難しさを選びます。評価ランクとは別の設定です。</p>
+      <div class="benches">
+        ${Object.keys(LEVELS).map(k=>{const l=LEVELS[k];const on=state.level===k;return `<div class="bench ${on?'sel':''}" style="${on?'border-color:var(--brass);background:#eef3fb':''}" onclick="pickLevel('${k}')"><div class="role" style="${on?'color:var(--brass)':''}">${l.label}</div><div class="ja">${l.cefr}</div></div>`;}).join("")}
+      </div>
+    </div>
+    <div class="card"><p class="eyebrow">The Motion</p><h2 class="section-h">論題を選ぶ</h2>
+      <div style="max-height:320px;overflow-y:auto;padding-right:4px">
+      ${MOTIONS.map((mo,i)=>`<button class="motion ${state.motion===mo?'sel':''}" onclick="pickMotion(${i})"><span class="thw">Motion ${i+1}</span>${esc(mo)}</button>`).join("")}
+      </div>
+      <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
+        <span class="thw" style="font-family:'Archivo',sans-serif;font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;color:var(--brass);display:block;margin-bottom:6px;font-weight:600;">Custom Motion</span>
+        <input type="text" id="customMotion" value="${esc(state.customMotion)}" placeholder="例：This house would ban homework on weekends." oninput="state.customMotion=this.value" onkeydown="if(event.key==='Enter'){useCustomMotion();}">
+        <button class="btn ghost" style="margin-top:10px" onclick="useCustomMotion()">この論題を使う</button>
+        <p class="hint">リストにない論題を使う場合は、ここに英語で入力してから「この論題を使う」を押してください。</p>
+      </div>
+    </div>`;
+    html += `<div class="card">`;
+    if(modeCfg().needsSide){
+      html += `<p class="eyebrow">Your Bench</p><h2 class="section-h">立場を選ぶ</h2>
+        <p class="lead">${state.mode==="debate"?"AIはあなたが選んだ立場とは逆の側で立論します。":"この立場であなたが主張し、AIが質問します。"}</p>
+        <div class="benches">
+          <div class="bench aff ${state.side==='aff'?'sel':''}" onclick="pickSide('aff')"><div class="role">Affirmative</div><div class="ja">肯定側</div></div>
+          <div class="bench neg ${state.side==='neg'?'sel':''}" onclick="pickSide('neg')"><div class="role">Negative</div><div class="ja">否定側</div></div>
+        </div>`;
+    } else {
+      if(state.mode==="sr"){
+        html += `<p class="eyebrow">Your Role</p><h2 class="section-h">Summary & Refute の2人目役</h2>
+          <p class="lead">AIのスピーチを聞き、相手の議論を要約してから反論し、自分の新しい議論を出します。立場は自動で切り替わるので、ここでは選びません。</p>`;
+      } else {
+        html += `<p class="eyebrow">Your Role</p><h2 class="section-h">あなたはジャッジ</h2>
+          <p class="lead">両者の立論を聞いて、勝敗と理由を判定します。立場は選びません。</p>`;
+      }
+    }
+    const ready = state.motion && (!modeCfg().needsSide || state.side);
+    html += `<button class="btn brass" style="margin-top:16px" ${ready?'':'disabled'} onclick="start()">始める</button>
+      ${ready?'':`<p class="hint">${modeCfg().needsSide?'モード・論題・立場':'モード・論題'}を選ぶと始められます。</p>`}
+      <button class="btn ghost" style="margin-top:10px" onclick="startDemo()">サンプルで試す（AI接続なし）</button>
+      <p class="hint">AIにつながらないときは、こちらで流れだけ確認できます。</p></div>`;
+  }
+
+  if(state.stage==="d_speech"){
+    let h=metaRow();
+    if(state.loading) h+=loadingBlock("AIが立論を準備しています…");
+    else if(state.speech){
+      h+=renderSpeech(state.speech, oppSide(), `${sideLabel(oppSide())} speaker — 立論`);
+      h+=`<p class="eyebrow" style="margin-top:18px">Point of Information</p><h2 class="section-h">質問する</h2>
+        <p class="lead">相手の立論に、英語で質問を1つしてみましょう。</p>
+        <textarea id="q" placeholder="e.g. You said ... , but how about ... ?">${esc(state.question)}</textarea>${micBtn("q")}
+        <p class="hint">例：<span class="ex">If students use phones freely, won't they stop listening in class?</span></p>
+        <button class="btn" style="margin-top:12px" onclick="submitQuestion()">質問を送る</button>`;
+    }
+    h+=errorBlock(); html+=`<div class="card">${h}</div>`;
+  }
+
+  if(state.stage==="d_rebut"){
+    html+=`<div class="card">${metaRow()}
+      ${renderSpeech(state.speech, oppSide(), `${sideLabel(oppSide())} speaker — 立論`)}
+      ${youTurn("質問", state.question)}
+      ${state.loading && !state.answer ? loadingBlock("AIが応答しています…") : (state.answer?aiAnswerTurn():"")}
+      <p class="eyebrow" style="margin-top:18px">Rebuttal</p><h2 class="section-h">反論する</h2>
+      <p class="lead">相手の主張の弱いところを突いて、英語で反論しましょう。</p>
+      <textarea id="r" placeholder="e.g. I disagree, because ...">${esc(state.rebuttal)}</textarea>${micBtn("r")}
+      <p class="hint">例：<span class="ex">The opponent says phones break focus, but clear rules can solve that.</span></p>
+      <button class="btn brass" style="margin-top:12px" ${state.loading?'disabled':''} onclick="submitRebuttal()">反論を送って講評をもらう</button>
+      ${errorBlock()}</div>`;
+  }
+
+  if(state.stage==="d_fb"){
+    html+=`<div class="card">${metaRow()}
+      ${renderSpeech(state.speech, oppSide(), `${sideLabel(oppSide())} speaker — 立論`)}
+      ${youTurn("質問", state.question)}${aiAnswerTurn()}${youTurn("反論", state.rebuttal)}</div>`;
+    if(state.loading) html+=`<div class="card">${loadingBlock("コーチが講評を書いています…")}</div>`;
+    else if(state.feedback){ const f=state.feedback;
+      html+=fbCard("講評",[
+        {cls:"good",h:"よかった点",p:f.good},{cls:"next",h:"次に意識すると",p:f.next},{cls:"eng",h:"英語のワンポイント",p:f.english}
+      ],{h:"Model rebuttal",p:f.modelRebuttal},f.grade);
+    } else html+=`<div class="card">${errorBlock()}</div>`;
+  }
+
+  if(state.stage==="f_stance"){
+    html+=`<div class="card">${metaRow()}
+      <p class="eyebrow">Your Case</p><h2 class="section-h">あなたの主張を話す</h2>
+      <p class="lead">${sideJa(state.side)}の立場で、短い主張（立論）を英語で話しましょう。このあとAIが質問します。</p>
+      <textarea id="stance" placeholder="e.g. Students should ... because ...">${esc(state.stance)}</textarea>${micBtn("stance")}
+      <p class="hint">例：<span class="ex">Students should choose their own seats because they focus better when they feel comfortable.</span></p>
+      <button class="btn brass" style="margin-top:12px" onclick="submitStance()">AIに質問してもらう</button>
+      ${errorBlock()}</div>`;
+  }
+
+  if(state.stage==="f_qa"){
+    let h=metaRow()+youTurn("あなたの主張", state.stance);
+    for(let k=0;k<state.defAnswers.length;k++){ h+=aiQuestionTurn(state.defQuestions[k],k+1)+youTurn("応答", state.defAnswers[k]); }
+    if(state.loading && state.defQuestions.length===0){ h+=loadingBlock("AIが質問を考えています…"); }
+    else if(state.defIndex < state.defQuestions.length){ const qi=state.defIndex;
+      h+=aiQuestionTurn(state.defQuestions[qi], qi+1);
+      h+=`<p class="eyebrow" style="margin-top:16px">Answer ${qi+1} / ${state.defQuestions.length}</p><h2 class="section-h">質問に答える</h2>
+        <textarea id="ans" placeholder="e.g. Even if ... , we can ..."></textarea>${micBtn("ans")}
+        <button class="btn" style="margin-top:12px" onclick="submitDefAnswer()">答えを送る</button>`;
+    }
+    h+=errorBlock(); html+=`<div class="card">${h}</div>`;
+  }
+
+  if(state.stage==="f_fb"){
+    let h=metaRow()+youTurn("あなたの主張", state.stance);
+    for(let k=0;k<state.defAnswers.length;k++){ h+=aiQuestionTurn(state.defQuestions[k],k+1)+youTurn("応答", state.defAnswers[k]); }
+    html+=`<div class="card">${h}</div>`;
+    if(state.loading) html+=`<div class="card">${loadingBlock("コーチが講評を書いています…")}</div>`;
+    else if(state.defFeedback){ const f=state.defFeedback;
+      html+=fbCard("講評",[
+        {cls:"good",h:"守れていた点",p:f.good},{cls:"next",h:"次に意識すると",p:f.next},{cls:"eng",h:"英語のワンポイント",p:f.english}
+      ],{h:"Model answer",p:f.model},f.grade);
+    } else html+=`<div class="card">${errorBlock()}</div>`;
+  }
+
+  if(state.stage==="j_cases"){
+    let h=metaRow();
+    if(state.loading && !state.cases) h+=loadingBlock("AIが両者の立論を準備しています…");
+    else if(state.cases){
+      h+=renderSpeech(state.cases.aff,"aff","Affirmative case — 肯定側");
+      h+=renderSpeech(state.cases.neg,"neg","Negative case — 否定側");
+      h+=`<p class="eyebrow" style="margin-top:16px">Your Decision</p><h2 class="section-h">あなたの判定</h2>
+        <p class="lead">どちらがより説得的でしたか？ 理由も添えて伝えましょう。日本語と英語のどちらでも構いません。</p>
+        <div class="lang-pick" style="display:flex;gap:8px;align-items:center;margin:10px 0 6px">
+          <span style="font-size:.78rem;opacity:.75">判定の言語</span>
+          <button type="button" class="btn-lang${state.verdictLang==="ja"?" on":""}" onclick="setVerdictLang('ja')">日本語</button>
+          <button type="button" class="btn-lang${state.verdictLang==="en"?" on":""}" onclick="setVerdictLang('en')">English</button>
+        </div>
+        <textarea id="verdict" placeholder="${state.verdictLang==="ja"?"例：否定側の勝ち。理由は…":"e.g. The negative side won, because ..."}">${esc(state.verdict)}</textarea>${micBtn("verdict",state.verdictLang==="ja"?"ja-JP":"en-US")}
+        <button class="btn brass" style="margin-top:12px" onclick="submitVerdict()">判定する</button>`;
+    }
+    h+=errorBlock(); html+=`<div class="card">${h}</div>`;
+  }
+
+  if(state.stage==="j_fb"){
+    html+=`<div class="card">${metaRow()}
+      ${renderSpeech(state.cases.aff,"aff","Affirmative case — 肯定側")}
+      ${renderSpeech(state.cases.neg,"neg","Negative case — 否定側")}
+      ${youTurn("あなたの判定", state.verdict)}</div>`;
+    if(state.loading) html+=`<div class="card">${loadingBlock("主審が講評しています…")}</div>`;
+    else if(state.judgeFeedback){ const f=state.judgeFeedback;
+      html+=`<div class="card"><p class="eyebrow">Adjudication</p><h2 class="section-h">判定と講評</h2>
+        ${gradeHeading(f.grade)}
+        <div class="fb-item good"><div class="h">AIの判定</div><p>${esc(f.decision)}</p></div>
+        <div class="fb-item next"><div class="h">主な対立点</div><p>${esc(f.clash)}</p></div>
+        <div class="fb-item eng"><div class="h">あなたの判定へ</div><p>${esc(f.comment)}</p></div>
+        <div class="model"><div class="h">ジャッジのコツ</div><p style="font-style:normal">${esc(f.tip)}</p></div>
+        ${roundEndButtons()}</div>`;
+    } else html+=`<div class="card">${errorBlock()}</div>`;
+  }
+
+  if(state.stage==="sr_play"){
+    let h=metaRow();
+    for(let i=0;i<state.srTurns.length;i++){ if(state.srTurns[i]) h+=srRenderTurn(state.srTurns[i], i); }
+    if(state.loading){ h+=loadingBlock("AIがスピーチを準備しています…"); }
+    else if(state.srIndex<6 && srIsUser(state.srIndex)){
+      const side=SR_SIDES[state.srIndex];
+      const turnNo = state.srIndex===1 ? "1回目" : "2回目";
+      h+=`<p class="eyebrow" style="margin-top:18px">Your turn（${turnNo}）· ${sideLabel(side)}（${sideJa(side)}）</p>
+        <h2 class="section-h">要約 → 反論 → 新しい議論</h2>
+        <p class="lead">直前のAIの議論を、①要約し、②反論し、③あなたの新しい${sideJa(side)}の議論を1つ出します。</p>
+        <p class="sp-label" style="margin-top:6px">① Summary（要約）</p>
+        <textarea id="sr_sum" placeholder="The previous speaker said that ..." oninput="state.srDraft.summary=this.value">${esc(state.srDraft.summary)}</textarea>${micBtn("sr_sum")}
+        <p class="sp-label" style="margin-top:12px">② Refutation（反論）</p>
+        <textarea id="sr_ref" placeholder="However, this is not true / not important / not relevant, because ..." oninput="state.srDraft.refutation=this.value">${esc(state.srDraft.refutation)}</textarea>${micBtn("sr_ref")}
+        <p class="sp-label" style="margin-top:12px">③ New argument（新しい議論）</p>
+        ${srHintPanel(side)}
+        <textarea id="sr_arg" placeholder="Let me move on to my argument. My argument is ..." oninput="state.srDraft.argument=this.value">${esc(state.srDraft.argument)}</textarea>${micBtn("sr_arg")}
+        <button class="btn brass" style="margin-top:14px" onclick="submitSrTurn()">送る</button>`;
+    }
+    h+=errorBlock(); html+=`<div class="card">${h}</div>`;
+  }
+
+  if(state.stage==="sr_fb"){
+    let h=metaRow();
+    for(let i=0;i<state.srTurns.length;i++){ if(state.srTurns[i]) h+=srRenderTurn(state.srTurns[i], i); }
+    html+=`<div class="card">${h}</div>`;
+    if(state.loading){ html+=`<div class="card">${loadingBlock("コーチが評価を書いています…")}</div>`; }
+    else if(state.srFeedback){ const f=state.srFeedback;
+      html+=fbCard("評価",[
+        {cls:"good",h:"要約（Summary）",p:f.summary},
+        {cls:"next",h:"反論（Refutation）",p:f.refutation},
+        {cls:"good",h:"新しい議論（Argument）",p:f.argument},
+        {cls:"eng",h:"英語のワンポイント",p:f.english}
+      ],{h:"Model turn",p:f.model},f.grade);
+    } else html+=`<div class="card">${errorBlock()}</div>`;
+  }
+
+  app.innerHTML = html;
+}
+
+/* ============ actions ============ */
+const STEP_FN = {
+  d_speech:[generateSpeech,"立論の生成に失敗しました。"],
+  d_rebut:[generateAnswer,"応答の生成に失敗しました。"],
+  d_fb:[generateFeedback,"講評の生成に失敗しました。"],
+  f_qa:[generateStanceQuestions,"質問の生成に失敗しました。"],
+  f_fb:[generateDefendFeedback,"講評の生成に失敗しました。"],
+  j_cases:[generateJudgeCases,"立論の生成に失敗しました。"],
+  j_fb:[generateJudgeFeedback,"判定の生成に失敗しました。"]
+};
+async function runStep(stage){
+  stopDictation();
+  const [fn,msg]=STEP_FN[stage];
+  state.stage=stage; state.loading=true; state.error=""; if(stage==="d_rebut") state.answer=""; render();
+  try{
+    await fn();
+    if(["d_fb","f_fb","j_fb"].includes(stage)) markPracticeComplete();
+  } catch(e){ state.error=msg+"\n【詳細】"+(e.message||e); }
+  state.loading=false; render();
+}
+function rerunCurrent(){
+  if(state.stage==="sr_play"){ srAdvance(); return; }
+  if(state.stage==="sr_fb"){ srRunFeedback(); return; }
+  if(STEP_FN[state.stage]) runStep(state.stage);
+}
+function retry(){ state.error=""; rerunCurrent(); }
+function switchToDemo(){ state.demo=true; state.error=""; rerunCurrent(); }
+
+function pickMode(k){ state.mode=k; render(); }
+function pickLevel(k){ state.level=k; render(); }
+function pickMotion(i){ state.motion=MOTIONS[i]; state.customMotion=""; render(); }
+function useCustomMotion(){ const el=document.getElementById("customMotion"); const v=normalizeMotion(el?el.value:state.customMotion); if(!v){ alert("論題を入力してください。"); return; } state.customMotion=v; state.motion=v; render(); }
+function pickSide(s){ state.side=s; render(); }
+
+function start(){
+  stopDictation();
+  state.practiceKey=createPracticeKey(); state.practiceEvaluationRank=evaluationRankKey(); state.completionMessage="";
+  const cfg=modeCfg();
+  if(!state.motion){ alert("論題を選んでください。"); return; }
+  if(cfg.needsSide && !state.side){ alert("立場を選んでください。"); return; }
+  if(state.mode==="debate") runStep("d_speech");
+  else if(state.mode==="defend"){ state.stage="f_stance"; render(); }
+  else if(state.mode==="judge") runStep("j_cases");
+  else if(state.mode==="sr") startSr();
+}
+function startDemo(){ state.demo=true; if(!state.motion) state.motion=MOTIONS[0]; if(modeCfg().needsSide && !state.side) state.side="aff"; start(); }
+
+function submitQuestion(){ const v=(document.getElementById("q")||{}).value||""; if(!v.trim()){alert("質問を話すか、入力してください。");return;} state.question=v.trim(); runStep("d_rebut"); }
+function submitRebuttal(){ const v=(document.getElementById("r")||{}).value||""; if(!v.trim()){alert("反論を話すか、入力してください。");return;} state.rebuttal=v.trim(); runStep("d_fb"); }
+function submitStance(){ const v=(document.getElementById("stance")||{}).value||""; if(!v.trim()){alert("あなたの主張を話すか、入力してください。");return;} state.stance=v.trim(); runStep("f_qa"); }
+function submitDefAnswer(){ stopDictation(); const v=(document.getElementById("ans")||{}).value||""; if(!v.trim()){alert("答えを話すか、入力してください。");return;} state.defAnswers.push(v.trim()); state.defIndex++; if(state.defIndex<state.defQuestions.length) render(); else runStep("f_fb"); }
+/* 判定の言語を切り替えます。マイクの認識言語もこれに合わせます。
+   すでに書いた文は消しません。 */
+function setVerdictLang(lang){
+  const box=document.getElementById("verdict");
+  if(box) state.verdict=box.value;
+  state.verdictLang = lang==="en" ? "en" : "ja";
+  render();
+}
+function submitVerdict(){ const v=(document.getElementById("verdict")||{}).value||""; if(!v.trim()){alert("あなたの判定を話すか、入力してください。");return;} state.verdict=v.trim(); runStep("j_fb"); }
+
+/* ---- Summary & Refute ---- */
+function preserveSrDraft(){
+  const fields={summary:"sr_sum",refutation:"sr_ref",argument:"sr_arg"};
+  Object.keys(fields).forEach(key=>{const el=document.getElementById(fields[key]);if(el)state.srDraft[key]=el.value;});
+}
+async function loadSrHints(side){
+  if(state.srHints[side]||state.srHintLoading===side) return;
+  const practiceKey=state.practiceKey;
+  state.srHintLoading=side;state.srHintError="";render();
+  try{
+    const hints=await generateSrHints(side);
+    if(state.practiceKey===practiceKey) state.srHints[side]=hints;
+  }
+  catch(e){if(state.practiceKey===practiceKey)state.srHintError="ヒントの生成に失敗しました："+(e.message||e);}
+  if(state.practiceKey===practiceKey){state.srHintLoading="";render();}
+}
+function toggleSrHint(kind,side){
+  preserveSrDraft();
+  state.srHintOpen[kind]=!state.srHintOpen[kind];
+  state.srHintError="";
+  render();
+  if(state.srHintOpen[kind]&&!state.srHints[side]) loadSrHints(side);
+}
+function retrySrHints(side){
+  preserveSrDraft();state.srHints[side]=null;state.srHintError="";loadSrHints(side);
+}
+function startSr(){
+  state.srTurns=[];state.srIndex=0;state.srFeedback=null;
+  state.srDraft={summary:"",refutation:"",argument:""};
+  state.srHints={aff:null,neg:null};state.srHintOpen={1:false,2:false};state.srHintLoading="";state.srHintError="";
+  state.stage="sr_play";state.error="";srAdvance();
+}
+async function srAdvance(){
+  stopDictation(); state.error="";
+  while(state.srIndex<6 && !srIsUser(state.srIndex)){
+    state.loading=true; render();
+    try{ await generateSrAI(state.srIndex); }
+    catch(e){ state.loading=false; state.error="スピーチの生成に失敗しました。\n【詳細】"+(e.message||e); render(); return; }
+    state.srIndex++;
+  }
+  state.loading=false;
+  if(state.srIndex>=6){ srRunFeedback(); }
+  else { render(); }
+}
+function submitSrTurn(){
+  stopDictation();
+  const s=(document.getElementById("sr_sum")||{}).value||"";
+  const r=(document.getElementById("sr_ref")||{}).value||"";
+  const a=(document.getElementById("sr_arg")||{}).value||"";
+  if(!s.trim()||!r.trim()||!a.trim()){ alert("要約・反論・新しい議論の3つを話すか、入力してください。"); return; }
+  state.srTurns[state.srIndex]={speaker:"you", side:SR_SIDES[state.srIndex], kind:"sr", summary:s.trim(), refutation:r.trim(), argument:a.trim()};
+  state.srDraft={summary:"",refutation:"",argument:""};
+  state.srHintOpen={1:false,2:false};state.srHintError="";
+  state.srIndex++;
+  srAdvance();
+}
+async function srRunFeedback(){
+  stopDictation(); state.stage="sr_fb"; state.loading=true; state.error=""; render();
+  try{ await generateSrFeedback(); markPracticeComplete(); }
+  catch(e){ state.error="評価の生成に失敗しました。\n【詳細】"+(e.message||e); }
+  state.loading=false; render();
+}
+
+function hardReset(){ Object.assign(state,{mode:"debate",stage:"setup",motion:null,customMotion:"",side:null,level:state.level,speech:null,question:"",answer:"",rebuttal:"",feedback:null,stance:"",defQuestions:[],defAnswers:[],defIndex:0,defFeedback:null,cases:null,verdict:"",judgeFeedback:null,srTurns:[],srIndex:0,srFeedback:null,srDraft:{summary:"",refutation:"",argument:""},srHints:{aff:null,neg:null},srHintOpen:{1:false,2:false},srHintLoading:"",srHintError:"",loading:false,error:"",demo:false,usingSample:false,practiceKey:null,practiceEvaluationRank:"",completionMessage:""}); }
+function resetSameMotion(){ const {mode,motion,customMotion,side,level,demo}=state; hardReset(); Object.assign(state,{mode,motion,customMotion,side,level,demo}); start(); }
+function resetAll(){ hardReset(); render(); }
+
+initApp();
+</script>
+</body>
+</html>

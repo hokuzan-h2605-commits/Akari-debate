@@ -1,0 +1,14 @@
+{
+  "name": "debate-trainer-sample01",
+  "version": "1.1.0",
+  "private": true,
+  "description": "英語ディベート練習アプリ（サンプル版 sample01・ゲスト専用）— Claude API 中継＋任意でOpenAI gpt-transcribe / gpt-4o-mini-tts（marin）。",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
